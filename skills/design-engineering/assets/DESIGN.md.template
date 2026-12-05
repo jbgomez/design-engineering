@@ -1,0 +1,106 @@
+---
+name: "<Product or Surface Name>"
+# Mode:
+# - "reference": Brownfield / existing codebase owns canonical tokens (do NOT duplicate token literals here; link via @path)
+# - "seed": Greenfield without canonical code tokens yet (optional YAML token blocks are provisional until promoted to code)
+mode: reference
+platform: web # web | ios | android | macos | windows | linux | cross-platform | specialized
+surface_mode: operate # per-surface: operate | read | persuade | experience (create one DESIGN.md per distinct surface in multi-surface repos)
+status: provisional # provisional | established | modernizing
+last_reviewed: YYYY-MM-DD
+# Optional: omit sections intentionally unused (compatible with Google Labs DESIGN.md format)
+# omitted:
+#   - motion
+---
+
+# <Product or Surface Name> — Design Context
+
+> **Token Integrity Rule:** In `reference` mode, canonical token values live exclusively in code (referenced via `@path` below). This document governs **intent, roles, hierarchy, rationale, trade-offs, and Do's/Don'ts** — never maintain a second independently edited copy of token literals.
+> In `seed` mode (greenfield), you may add fenced ` ```yaml ` token blocks (`colors`, `typography`, `spacing`, `rounded`, `motion`, `components`); once promoted to code, switch to `reference` mode or generate code tokens reproducibly.
+
+## Overview
+
+- **Product purpose & primary audience:** <Who relies on this surface, what job are they completing, and how frequently?>
+- **Usage scene:** <Device class, ambient lighting, session length, stakes, and whether speed, precision, comprehension, trust, or expression dominates.>
+- **Conceptual anchor:** <Name a concrete real-world reference, material, or craft tradition that captures the character — avoid vague adjective lists like "modern, clean, sleek".>
+- **Operational qualities (with trade-offs):**
+  - <Quality 1 — e.g., "Calm analytical density over marketing spaciousness: prioritize scanning 20+ rows without scrolling over decorative hero margins.">
+  - <Quality 2 — e.g., "Earned familiarity over visual novelty: standard navigation and native form controls so returning experts act on muscle memory.">
+- **Evidence & limitations:** <Link to real research, feedback, or existing screens; explicitly state what is still provisional/unvalidated.>
+
+## Canonical Implementation Sources
+
+*(Update paths relative to the directory containing `DESIGN.md`; omit entries that do not exist yet.)*
+
+- **Tokens / Theme:** `@path/to/tokens.css` *(or `@path/to/tokens.json` / `@tailwind.config.*`)*
+- **Component Primitives:** `@path/to/components/`
+- **Product Intent Profile:** `@PRODUCT.md` *(if present)*
+- **Exemplary Reference Screens:** <Link or route to 1–3 high-craft existing screens>
+
+## Colors
+
+- **Strategy:** <Restrained | Committed | Full Palette | Drenched>
+- **Semantic roles & boundaries:**
+  - *Canvas vs. elevated surfaces:* <How background, secondary panels, and overlays separate.>
+  - *Primary accent discipline:* <Exactly what earns accent color and what must remain neutral.>
+  - *Status & semantic colors:* <Success, warning, danger, info roles + required non-color second cues.>
+  - *Light / Dark behavior:* <Supported themes, switching mechanism, and independent contrast verification notes.>
+
+## Typography
+
+- **Families & roles:** <Which typeface(s) carry UI labels, prose, headings, and tabular/code data.>
+- **Hierarchy & scale logic:** <Scale behavior, measure limits for prose vs. dense data, tabular numerals, wrapping/truncation recovery policy.>
+
+## Layout
+
+- **Composition & density:** <When to group with space vs. subtle borders vs. distinct containers/panels.>
+- **Alignment & responsive strategy:** <Primary alignment grid/edges, structural breakpoints or container queries, narrow-viewport (`320px`) & `200%` zoom adaptation.>
+- **Action hierarchy:** <How primary, secondary, tertiary, and destructive actions differentiate; overflow menu threshold.>
+
+## Elevation & Depth
+
+- **Surface layering rules:** <Borders for structure vs. shadows for overlays; forced-colors transparent border rule; z-index layers.>
+
+## Shapes
+
+- **Radius & boundary discipline:** <Radius scale roles, concentric nested-radius rule, input/button/panel consistency.>
+
+## Motion & Micro-interaction
+
+- **Motion grammar:** <Frequency gating (what stays instant vs. what animates), easing/duration character, interruptibility, and `prefers-reduced-motion` fallback.>
+
+## Voice & Content Strategy
+
+- **Vocabulary & casing:** <Canonical domain nouns/verbs, capitalization policy (e.g., sentence case), tone shifts across routine vs. high-stakes error/destructive states.>
+- **States:** <Empty-state guidance, loading/skeleton convention, inline actionable error standard, undo vs. confirmation threshold.>
+
+## Components
+
+- **Reuse & extension policy:** <Where canonical primitives live, when to compose existing primitives vs. propose a new variant/token, and required states (`default`, `hover`, `focus-visible`, `pressed`, `selected`, `disabled`, `loading`, `error`, `empty`).>
+
+## Accessibility Bar
+
+- **Standard:** WCAG 2.2 Level AA *(or stricter project requirement)*
+- **Focus & keyboard contracts:** <Focus ring styling, sticky-chrome scroll padding, modal focus trap/restoration, key shortcuts.>
+- **Verification methods:** <Automated checks in repo + manual/screen-reader checks required before release.>
+
+## Legacy Current vs. Target State *(Include only when modernizing)*
+
+| Surface / Pattern | Observed Current State | Triage (`Preserve` / `Evolve` / `Replace` / `Gate / Bridge`) | Approved Target State | Migration Status |
+| --- | --- | --- | --- | --- |
+| `<Example: Main table>` | `<Legacy styles, working shortcuts>` | `Evolve` | `<Semantic tokens + accessible sort headers; keep shortcuts>` | `Coexisting` |
+
+## Do's and Don'ts
+
+- **Do** <Concrete positive rule with rationale.>
+- **Don't** <Product-specific anti-pattern, why it hurts this product, and the better alternative.>
+
+## Scoped Learned Rules *(Human-Approved Only)*
+
+*(Populated only via explicit human approval through the Scoped Learning Protocol; never copy across unrelated products.)*
+
+<!-- Example entry format:
+- **<Component class rule>.**
+  Why: <User-confirmed rationale.>
+  <!-- YYYY-MM-DD: "<exact user quote or diff>" -->
+-->

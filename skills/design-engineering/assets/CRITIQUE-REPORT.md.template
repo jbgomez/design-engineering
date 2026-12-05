@@ -1,0 +1,55 @@
+# Design Engineering Critique Report
+
+**Verification Method:** `<Dual-pass isolated (Fresh Pass A + Rendered/Deterministic Pass B) | Single-context review + Rendered inspection (DEGRADED: no isolated subagent/cross-model pass available) | Automated telemetry + static review only (DEGRADED: no vision inspection of screenshots) | Static/visual artifact review only (DEGRADED: no live rendered runtime available)>`
+**Target & Scope:** `<Files, routes, URLs, or screens inspected — explicitly note excluded surfaces>`
+**Platform / Operating / Surface Mode:** `<e.g., Web (or iOS / macOS / Linux) · Independent Review · Operate>`
+**Date:** `YYYY-MM-DD`
+
+---
+
+## 1. Executive Verdict
+
+- **Overall Assessment:** `<Approve | Approve with minor polish | Revise before shipping | Blocked on hard gates>`
+- **Design Specificity & Product Fit:** <Does the interface feel authored for its users, platform, and task, or generic/template-driven (default AI card-grid/pill/purple-glow clichés or trendy anti-AI cream/serif/neon costumes)?>
+- **What Is Working Well (2–3 specifics):**
+  - <Concrete strength and why it serves users.>
+
+---
+
+## 2. Coverage & Verification Matrix
+
+| Dimension | Status (`Pass` / `Findings` / `Not verified`) | Evidence / Method |
+| --- | --- | --- |
+| Task Usability & IA | | |
+| Visual Hierarchy & Density | | |
+| Typography & Optical Detail | | |
+| Color, Surfaces & Themes | | |
+| Interaction, States & Motion | | |
+| Accessibility (WCAG 2.2 AA) | | |
+| Responsiveness, Scaling & Reflow (`320px` / Dynamic Type / HiDPI / `200%`) | | |
+| Copy, Voice & Error Recovery | | |
+| Code & Token Integrity | | |
+
+---
+
+## 3. Ranked Findings
+
+*(Hard Escalation Triggers listed first and exempt from report cap. Systemic root causes consolidated into one row. For PR/change reviews, tag `Origin` as `Introduced`, `Regression`, or `Pre-existing`.)*
+
+| ID | Severity | Trigger / Gate? | Origin *(if PR)* | Location / Viewport | Observed Evidence & User Impact | Recommended Fix *(Cheaper-Fix Ladder)* |
+| --- | --- | --- | --- | --- | --- | --- |
+| `F1` | `HIGH` | Yes (`WCAG 2.4.7`) | `Introduced` | `file:line` / `1440×900` | | |
+
+---
+
+## 4. Verification Executed vs. Manual Checks Still Required
+
+### Executed Automated / Rendered Checks
+- `<Exact commands run, viewports/sizes/themes tested, summary of pass/fail counts>`
+
+### Not Verified / Manual & Assistive-Tech Checks Required
+- [ ] Screen reader verification (VoiceOver / TalkBack / NVDA / JAWS / Orca) for semantic announcements, live regions, and modal focus flow
+- [ ] Meaningful quality of `alt` text, labels, error recovery clarity, and non-color sensory cues (`1.4.1`)
+- [ ] Real-device touch/pointer ergonomics and single-pointer drag alternatives (`2.5.7`)
+- [ ] Contrast verification on any gradients, photographs, or translucent surfaces flagged for manual review
+- [ ] `<Any additional unrun checks (e.g., dark theme, 200% text scaling, visual screenshot review if no vision tool, production data scale)>`

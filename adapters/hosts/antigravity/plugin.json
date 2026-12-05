@@ -1,0 +1,17 @@
+{
+  "name": "design-engineering",
+  "displayName": "Design Engineering",
+  "version": "2.1.0",
+  "description": "Universal, platform- and stack-agnostic UI/UX design engineering practice for web, native mobile, native desktop, and cross-platform GUIs.",
+  "license": "MIT",
+  "repository": "https://github.com/jbgomez/design-engineering",
+  "keywords": [
+    "design-engineering",
+    "ui",
+    "ux",
+    "accessibility",
+    "wcag",
+    "design-system",
+    "critique"
+  ]
+}

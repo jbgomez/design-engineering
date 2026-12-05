@@ -1,0 +1,36 @@
+# Product Context Profile (`PRODUCT.md`)
+
+> **Scope:** Durable product truth — who uses the product, why it exists, core workflows, constraints, and real evidence.
+> **Keep visual recipes out of this file:** palettes, typography, spacing, and component rules belong in `DESIGN.md` and the canonical codebase.
+
+## Product Purpose
+
+- **What it enables:** <Plain-language summary of the user outcome.>
+- **Success criteria:** <Task completion, accuracy, speed, comprehension, trust, error recovery — distinguish measured metrics from qualitative goals.>
+
+## Users & Usage Context
+
+- **Primary users:** <Role, domain expertise, mental model, and usage frequency.>
+- **Physical & device context:** <Desktop/mobile/tablet, ambient lighting, network reliability, input methods (mouse, keyboard-heavy, touch, assistive tech).>
+- **Domain risks & stakes:** <What failure or confusion costs the user (financial error, clinical mistake, lost work, privacy exposure).>
+
+## Core Workflows & Surfaces
+
+| Surface | Surface Mode (`Operate` / `Read` / `Persuade` / `Experience`) | Primary User Job | Critical Edge States |
+| --- | --- | --- | --- |
+| `<e.g., Triage Queue>` | `Operate` | `<Review & route incoming items rapidly>` | `<0 items, 500+ items, stale sync, failed action>` |
+
+## Durable Constraints & Contracts
+
+- **Functional / technical constraints:** <Stack, target platforms / OS & browser support, offline/latency, data volumes, existing URLs/shortcuts/contracts that must remain intact.>
+- **Accessibility & compliance:** <WCAG 2.2 Level AA default, or stricter regulatory/domain obligations.>
+- **Brand commitments (if any):** <Confirmed name, logo, legal disclaimers, or mandatory brand assets.>
+
+## Evidence on Hand vs. Open Unknowns
+
+### Confirmed Evidence
+- <List actual briefs, customer feedback, support logs, analytics, or observed screens — cite sources.>
+
+### Provisional Assumptions & Unknowns *(Never fabricate evidence)*
+- **Assumption:** <State clearly so it can be tested or corrected later.>
+- **Unknown:** <Open question that materially affects future design decisions.>

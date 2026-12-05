@@ -1,0 +1,18 @@
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Temporary audit & local test outputs
+/tmp/
+*.log
+.tmp/
+audit-out/
+ui-audit/
+
+# Node / local environment (if optional tools are installed later)
+node_modules/
+.env
+.env.local

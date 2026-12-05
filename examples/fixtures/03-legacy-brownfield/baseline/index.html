@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Meridian Municipal Procurement Queue v2.4 (Legacy Fixture)</title>
+  <style>
+    /* INTENTIONALLY SYNTHETIC LEGACY STYLESHEET WITH DOCUMENTED DEBT */
+    * { box-sizing: border-box; }
+    *:focus { outline: none; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      background: #e5e8ec;
+      color: #444;
+    }
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: linear-gradient(90deg, #1b365d, #2d5a88);
+      color: #fff;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 50;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .brand { font-size: 17px; font-weight: bold; }
+    .pulse-badge {
+      display: inline-block;
+      background: #2ecc71;
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      margin-left: 10px;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.18); opacity: 0.55; }
+    }
+    .page-shell {
+      width: 1020px;
+      margin: 72px auto 40px;
+      background: #f5f5f5;
+      border: 2px solid #b5bcc4;
+      padding: 16px;
+    }
+    .summary-strip {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      flex: 1;
+      background: #efefef;
+      border: 1px solid #ccc;
+      padding: 10px 12px;
+    }
+    .stat-lbl { color: #9c9c9c; font-size: 11px; text-transform: uppercase; }
+    .stat-val { font-size: 20px; font-weight: bold; color: #333; margin-top: 4px; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #e9ecef;
+      border: 1px solid #c8ced4;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .filter-tabs { display: flex; gap: 6px; }
+    .tab-div {
+      padding: 5px 10px;
+      background: #fff;
+      border: 1px solid #bbb;
+      cursor: pointer;
+      color: #777;
+      transition: all 0.55s ease-in;
+    }
+    .tab-div.active {
+      background: #2d5a88;
+      color: #fff;
+      border-color: #1b365d;
+    }
+    .search-box input {
+      width: 240px;
+      padding: 5px 8px;
+      border: 1px solid #aaa;
+      font-size: 12px;
+    }
+    .icon-btn {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      line-height: 16px;
+      text-align: center;
+      border: 1px solid #aaa;
+      background: #fff;
+      color: #888;
+      font-size: 11px;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    .workspace { display: flex; gap: 14px; align-items: flex-start; }
+    .queue-pane { flex: 1; background: #fff; border: 1px solid #bbb; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      background: #dde2e8;
+      color: #666;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #bbb;
+      font-size: 11px;
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e3e6ea;
+      transition: all 0.55s ease-in;
+    }
+    tr.po-row { cursor: pointer; transition: all 0.55s ease-in; }
+    tr.po-row:hover { background: #eaf2fb; transform: scale(1.015); }
+    tr.po-row.selected { background: #d6e8fb; }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot-pending { background: #e0a800; }
+    .dot-approved { background: #28a745; }
+    .dot-flagged { background: #dc3545; }
+    .muted { color: #9c9c9c; font-size: 11px; }
+    .detail-pane {
+      width: 310px;
+      background: #efefef;
+      border: 2px solid #b5bcc4;
+      padding: 12px;
+      display: none;
+    }
+    .detail-pane.open { display: block; }
+    .detail-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .field-row { margin-bottom: 9px; }
+    .field-row input, .field-row textarea {
+      width: 100%;
+      padding: 6px;
+      border: 1px solid #bbb;
+      font-size: 12px;
+    }
+    .btn-approve {
+      display: inline-block;
+      background: #28a745;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 2px;
+      cursor: pointer;
+      margin-right: 6px;
+      font-weight: bold;
+    }
+    .btn-void {
+      display: inline-block;
+      background: #dc3545;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .err-banner {
+      color: #d9534f;
+      background: #f9e2e2;
+      padding: 6px;
+      margin-bottom: 8px;
+      display: none;
+      font-size: 12px;
+    }
+    .shortcuts-hint { color: #9c9c9c; font-size: 11px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div>
+      <span class="brand">Meridian Municipal Finance · PO Queue</span>
+      <span class="pulse-badge">LIVE</span>
+    </div>
+    <div>
+      <span class="muted" style="color:#b8cbe0;">FY26 Q4 · Clerk Portal</span>
+      <button tabindex="3" onclick="exportCsv()" style="margin-left:10px;padding:4px 8px;font-size:11px;">Export</button>
+    </div>
+  </div>
+
+  <div class="page-shell">
+    <div class="summary-strip" data-testid="status-summary">
+      <div class="stat-box"><div class="stat-lbl">Pending Queue</div><div class="stat-val" id="cnt-pending">0</div></div>
+      <div class="stat-box"><div class="stat-lbl">Flagged Compliance</div><div class="stat-val" id="cnt-flagged">0</div></div>
+      <div class="stat-box"><div class="stat-lbl">Approved Today</div><div class="stat-val" id="cnt-approved">0</div></div>
+      <div class="stat-box"><div class="stat-lbl">Pending Value</div><div class="stat-val" id="sum-pending">$0</div></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-tabs">
+        <div class="tab-div" data-status="all" onclick="setFilter('all')">All</div>
+        <div class="tab-div" data-status="pending" onclick="setFilter('pending')">Pending</div>
+        <div class="tab-div" data-status="flagged" onclick="setFilter('flagged')">Flagged</div>
+        <div class="tab-div" data-status="approved" onclick="setFilter('approved')">Approved</div>
+      </div>
+      <div class="search-box">
+        <input id="po-search" name="q" type="text" placeholder="Filter PO or vendor..." oninput="setQuery(this.value)">
+        <span class="icon-btn" onclick="alert('Shortcuts: / search, j/k navigate, Enter open, Esc close')">?</span>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="queue-pane">
+        <table data-testid="po-table">
+          <thead>
+            <tr>
+              <th>St</th>
+              <th>PO #</th>
+              <th>Vendor</th>
+              <th>Dept / Cost Ctr</th>
+              <th>Amount</th>
+              <th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody id="po-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="detail-pane" id="detail-panel" data-testid="detail-panel">
+        <div class="detail-hdr">
+          <strong id="d-title">PO Detail</strong>
+          <span class="icon-btn" onclick="closeDetail()">×</span>
+        </div>
+        <div class="err-banner" id="d-err">Error! Check input.</div>
+        <form id="po-form" onsubmit="return false;">
+          <div class="field-row">
+            <input name="po_number" id="f-po" readonly>
+          </div>
+          <div class="field-row">
+            <input name="cost_center" id="f-cc" placeholder="Cost center code">
+          </div>
+          <div class="field-row">
+            <div class="muted" id="d-meta"></div>
+          </div>
+          <div class="field-row">
+            <textarea name="approver_note" id="f-note" rows="3" placeholder="Approver note..."></textarea>
+          </div>
+          <div>
+            <div class="btn-approve" data-testid="approve-btn" onclick="approveSelected()">Approve PO</div>
+            <div class="btn-void" data-testid="void-btn" onclick="voidSelected()">Void PO</div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="shortcuts-hint">Keys: / search · j/k move · Enter inspect · Esc close</div>
+  </div>
+
+  <script>
+    const ORDERS = [
+      { id: "PO-2026-8841", vendor: "Cascadia Asphalt & Paving LLC", dept: "Public Works", costCenter: "PW-4102", amount: 128450.00, date: "2026-11-29", status: "pending", note: "Arterial patch resurfacing batch #4; bid waiver attached." },
+      { id: "PO-2026-8842", vendor: "Northwind Water Treatment Supply", dept: "Water Utility", costCenter: "WU-2090", amount: 18920.50, date: "2026-11-30", status: "flagged", note: "Sodium hypochlorite bulk refill — exceeds quarterly threshold by 12%." },
+      { id: "PO-2026-8845", vendor: "Civic Fleet Diagnostics Inc.", dept: "Transit Maintenance", costCenter: "TM-3310", amount: 4200.5, date: "2026-12-01", status: "pending", note: "Bus bay hydraulic lift annual safety calibration." },
+      { id: "PO-2026-8849", vendor: "Redwood Library Bindery Co.", dept: "Library Services", costCenter: "LS-1104", amount: 2640.00, date: "2026-12-01", status: "approved", note: "Archival periodical binding — approved by M. Okafor." },
+      { id: "PO-2026-8851", vendor: "Alder Creek Emergency Generators", dept: "Fire & Rescue", costCenter: "FR-5501", amount: 64800.00, date: "2026-12-02", status: "flagged", note: "Station 3 backup transfer switch; missing secondary vendor quote." },
+      { id: "PO-2026-8854", vendor: "Harbor Office & Archival Paper", dept: "City Clerk", costCenter: "CC-1002", amount: 890.75, date: "2026-12-02", status: "pending", note: "Archival cotton rag ballot & ordinance stock." },
+      { id: "PO-2026-8857", vendor: "Summit Traffic Signal Systems", dept: "Transportation", costCenter: "TR-4420", amount: 31750.00, date: "2026-12-03", status: "pending", note: "Pedestrian audible beacon retrofit (6 intersections)." },
+      { id: "PO-2026-8860", vendor: "Greenway Parks Irrigation Supply", dept: "Parks & Rec", costCenter: "PR-2218", amount: 5340.00, date: "2026-12-03", status: "approved", note: "Winterization valve assemblies." }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    let state = {
+      status: params.get("status") || "all",
+      q: params.get("q") || "",
+      selectedIndex: 0,
+      openId: null
+    };
+
+    function syncUrl() {
+      const p = new URLSearchParams();
+      if (state.status && state.status !== "all") p.set("status", state.status);
+      if (state.q) p.set("q", state.q);
+      const qs = p.toString();
+      window.history.replaceState(null, "", qs ? "?" + qs : window.location.pathname);
+    }
+
+    function filteredOrders() {
+      return ORDERS.filter(o => {
+        if (state.status !== "all" && o.status !== state.status) return false;
+        if (state.q) {
+          const needle = state.q.toLowerCase();
+          return o.id.toLowerCase().includes(needle) || o.vendor.toLowerCase().includes(needle) || o.costCenter.toLowerCase().includes(needle);
+        }
+        return true;
+      });
+    }
+
+    function render() {
+      document.getElementById("cnt-pending").textContent = ORDERS.filter(o => o.status === "pending").length;
+      document.getElementById("cnt-flagged").textContent = ORDERS.filter(o => o.status === "flagged").length;
+      document.getElementById("cnt-approved").textContent = ORDERS.filter(o => o.status === "approved").length;
+      const sumP = ORDERS.filter(o => o.status === "pending" || o.status === "flagged").reduce((a, b) => a + b.amount, 0);
+      document.getElementById("sum-pending").textContent = "$" + sumP.toLocaleString();
+
+      document.querySelectorAll(".tab-div").forEach(el => {
+        el.classList.toggle("active", el.dataset.status === state.status);
+      });
+      const searchEl = document.getElementById("po-search");
+      if (searchEl.value !== state.q) searchEl.value = state.q;
+
+      const list = filteredOrders();
+      if (state.selectedIndex >= list.length) state.selectedIndex = Math.max(0, list.length - 1);
+      const tbody = document.getElementById("po-tbody");
+      tbody.innerHTML = list.map((o, idx) => `
+        <tr class="po-row ${idx === state.selectedIndex ? 'selected' : ''}" data-testid="po-row" data-id="${o.id}" onclick="selectAndOpen(${idx})">
+          <td><span class="dot dot-${o.status}"></span></td>
+          <td>${o.id}</td>
+          <td>${o.vendor}</td>
+          <td>${o.dept} <span class="muted">(${o.costCenter})</span></td>
+          <td>$${o.amount}</td>
+          <td class="muted">${o.date}</td>
+        </tr>
+      `).join("");
+
+      const panel = document.getElementById("detail-panel");
+      const active = ORDERS.find(o => o.id === state.openId);
+      if (active) {
+        panel.classList.add("open");
+        document.getElementById("d-title").textContent = active.id + " — " + active.vendor;
+        document.getElementById("f-po").value = active.id;
+        document.getElementById("f-cc").value = active.costCenter;
+        document.getElementById("f-note").value = active.note || "";
+        document.getElementById("d-meta").textContent = active.dept + " · $" + active.amount + " · " + active.date;
+      } else {
+        panel.classList.remove("open");
+      }
+      syncUrl();
+    }
+
+    function setFilter(st) { state.status = st; state.selectedIndex = 0; render(); }
+    function setQuery(q) { state.q = q; state.selectedIndex = 0; render(); }
+    function selectAndOpen(idx) {
+      const list = filteredOrders();
+      if (!list[idx]) return;
+      state.selectedIndex = idx;
+      state.openId = list[idx].id;
+      document.getElementById("d-err").style.display = "none";
+      render();
+    }
+    function closeDetail() { state.openId = null; render(); }
+    function approveSelected() {
+      const active = ORDERS.find(o => o.id === state.openId);
+      if (!active) return;
+      const cc = document.getElementById("f-cc").value.trim();
+      const note = document.getElementById("f-note").value.trim();
+      if (!/^[A-Z]{2}-\d{4}$/.test(cc) || (active.status === "flagged" && note.length < 10)) {
+        document.getElementById("d-err").style.display = "block";
+        return;
+      }
+      document.getElementById("d-err").style.display = "none";
+      active.costCenter = cc;
+      active.note = note;
+      active.status = "approved";
+      render();
+    }
+    function voidSelected() {
+      const idx = ORDERS.findIndex(o => o.id === state.openId);
+      if (idx === -1) return;
+      ORDERS.splice(idx, 1);
+      state.openId = null;
+      render();
+    }
+    function exportCsv() { alert("Exported " + filteredOrders().length + " rows."); }
+
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if (e.key === "/" && !typing) {
+        e.preventDefault();
+        document.getElementById("po-search").focus();
+      } else if (e.key === "j" && !typing) {
+        const list = filteredOrders();
+        if (list.length) { state.selectedIndex = Math.min(list.length - 1, state.selectedIndex + 1); render(); }
+      } else if (e.key === "k" && !typing) {
+        const list = filteredOrders();
+        if (list.length) { state.selectedIndex = Math.max(0, state.selectedIndex - 1); render(); }
+      } else if (e.key === "Enter" && !typing) {
+        selectAndOpen(state.selectedIndex);
+      } else if (e.key === "Escape") {
+        closeDetail();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
