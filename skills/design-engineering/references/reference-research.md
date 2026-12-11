@@ -1,6 +1,6 @@
 # Reference Research & Pattern Synthesis
 
-Use this reference when an interface problem benefits from studying how strong real-world software solves a comparable **user task or interaction pattern** (e.g., dense table filtering, multi-step booking, clinical alert triage, inline diff review, permission management).
+Use this reference when an interface problem benefits from studying how strong real-world software solves a comparable **user task or interaction pattern** (e.g., dense table filtering, multi-step booking, clinical alert triage, document comparison, permission management).
 
 ---
 

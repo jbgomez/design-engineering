@@ -34,11 +34,11 @@
 
 ## 3. Ranked Findings
 
-*(Hard Escalation Triggers listed first and exempt from report cap. Systemic root causes consolidated into one row. For PR/change reviews, tag `Origin` as `Introduced`, `Regression`, or `Pre-existing`.)*
+*(List hard escalation triggers first and exempt them from the report cap. Consolidate systemic root causes into one row. When comparing UI versions, include evidence of earlier and current behavior in the same finding.)*
 
-| ID | Severity | Trigger / Gate? | Origin *(if PR)* | Location / Viewport | Observed Evidence & User Impact | Recommended Fix *(Cheaper-Fix Ladder)* |
-| --- | --- | --- | --- | --- | --- | --- |
-| `F1` | `HIGH` | Yes (`WCAG 2.4.7`) | `Introduced` | `file:line` / `1440×900` | | |
+| ID | Severity | Trigger / Gate? | Location / Viewport | Observed Evidence & User Impact | Recommended Fix *(Cheaper-Fix Ladder)* |
+| --- | --- | --- | --- | --- | --- |
+| `F1` | `HIGH` | Yes (`WCAG 2.4.7`) | `file:line` / `1440×900` | | |
 
 ---
 

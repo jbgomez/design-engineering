@@ -4,6 +4,14 @@
 
 ---
 
+## v2.2.2 UI comparison (2026-12-11)
+
+An independent reviewer used a clean skill installation and three static address-book snippets. It identified a lost keyboard-accessible Edit link, distinguished an unlabeled search field present in both versions, and reported an unnamed button on the current editor without claiming a regression. The review left the inputs unchanged. It did not test live interaction or assistive technology.
+
+All six installer destinations matched the 17 source files. The 40 local references resolved, all four host manifests matched the skill version, and the three inspector tests passed with Chromium. These are local checks only.
+
+---
+
 ## v2.2.1 Inspector & Review Safeguards (2026-12-11)
 
 Local checks for the concerns raised by the [December 8 Snyk report](https://www.skills.sh/jbgomez/design-engineering/design-engineering/security/snyk) covered both the browser launch and the handling of untrusted review material.

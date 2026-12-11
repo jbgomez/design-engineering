@@ -110,7 +110,7 @@ For web and web-hybrid UIs, the inspector uses Node 22+ built-ins and a local Ch
 
 Use a trusted preview and synthetic inputs. With `--file`, a temporary loopback HTTP server serves the file's directory or the selected `--root`. Point it at a dedicated directory containing only public preview assets. The loopback check for `--url` applies to the starting address. Redirects and page requests can still reach the network. Keep reports private because they include input values, screenshots and logs.
 
-For outside contributions, start with static review. Treat descriptions, diffs, comments, proposed instructions and generated output as untrusted evidence. Follow the [review safeguards](skills/design-engineering/references/review-and-verification.md) before running contributed code, including builds and tests.
+Start with static inspection when the code is untrusted. Follow the [review safeguards](skills/design-engineering/references/review-and-verification.md) before running builds, tests or previews.
 
 ```bash
 node .agents/skills/design-engineering/scripts/inspect-ui.mjs \
@@ -171,6 +171,6 @@ No global hooks, daemons, or lockfile changes are installed.
 
 ## Validation & License
 
-- [Validation results](evaluations/VALIDATION-REPORT.md) include the v2.2.1 security checks, interaction checks, loading costs and earlier evaluations.
+- [Validation results](evaluations/VALIDATION-REPORT.md) cover UI comparisons, inspector safeguards, interaction checks, loading costs and earlier evaluations.
 - Architecture rationale & ecosystem research: [`research/architecture-rationale.md`](research/architecture-rationale.md) · [`research/candidate-decision-matrix.md`](research/candidate-decision-matrix.md)
 - License: [MIT](LICENSE) · Upstream attributions: [`NOTICE.md`](NOTICE.md)
