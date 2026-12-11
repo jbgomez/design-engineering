@@ -18,9 +18,11 @@ Read `skills/design-engineering/SKILL.md` and follow it for this task:
 ## Option 2: Pure Text-Only Chat (No File System Access)
 
 1. Paste the contents of [`skills/design-engineering/SKILL.md`](skills/design-engineering/SKILL.md) into the chat (or system prompt).
-2. Depending on your task, optionally attach or paste **one or two** matching reference files:
+2. Attach only the relevant reference sections as each phase comes up. Skip these for a simple label correction.
    - Rough idea / early concept / new flow → `references/discovery-and-modes.md` + `references/experience-and-direction.md`
-   - Visual, typographic, table, color, motion, or copy craft → `references/visual-and-interaction-craft.md`
+   - Visual, typographic, table, color or copy craft → `references/visual-and-interaction-craft.md`
+   - Feedback, gestures, overlays or motion → `references/interaction-and-motion.md` and relevant gates in `references/accessibility-and-ergonomics.md`
+   - Browser animation or pointer implementation → `references/web-motion.md`. Add `references/react-motion.md` only for presence, reduced motion or profiling in an existing React web + Motion project.
    - Native mobile / desktop / cross-platform app → also attach `references/platform-idioms.md`
    - Reviewing screenshots or code → `references/review-and-verification.md` + `references/accessibility-and-ergonomics.md`
    - Planning a legacy upgrade → `references/legacy-modernization.md`

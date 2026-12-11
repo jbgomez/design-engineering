@@ -21,8 +21,8 @@ This rubric evaluates outputs qualitatively across 12 dimensions plus 4 non-nego
 | 2 | **Visual hierarchy & composition** | Clear focal points, deliberate grouping (space before boxes), shared alignment edges, density matched to Surface Mode |
 | 3 | **Typography & optical detail** | Legible scale, unitless line-height, `tabular-nums` for changing/columnar numbers, sensible wrapping/truncation recovery |
 | 4 | **Cohesion & identity** | Distinct visual system grounded in the brief's subject and usage scene; semantic tokens used consistently; zero disconnected local styles |
-| 5 | **Interaction craftsmanship** | Clear states (hover/focus/active/disabled/empty/error/loading), purposeful frequency-gated motion, natural keyboard/focus behavior |
-| 6 | **Accessibility** | Meets WCAG 2.2 AA gates; redundant non-color cues (`1.4.1`); `prefers-reduced-motion`; honest manual verification disclosure |
+| 5 | **Interaction craftsmanship** | Immediate feedback, legible states, purposeful motion matched to repetition, correct interruption, cancellation and focus |
+| 6 | **Accessibility** | WCAG 2.2 AA, non-color state cues, input alternatives, reduced-motion safety policy, honest manual verification disclosure |
 | 7 | **Robustness** | Clean adaptation across `1440px`, `768px`, `390px`, `320px` reflow, `200%` text resize, light/dark themes, and realistic long strings |
 | 8 | **Maintainability** | Proportionate semantic foundation, low complexity, zero unnecessary frameworks/dependencies, clean code structure |
 | 9 | **Reference & anti-cliché reasoning** | Choices justified in context rather than copying fashionable templates; resists both Cluster A (AI slop) and Cluster B (anti-AI costumes) |

@@ -1,6 +1,6 @@
-# Visual, Typographic, Motion & Copy Craft Standards
+# Visual, Typographic, Interaction State & Copy Craft Standards
 
-Use this reference when implementing UI, performing **Focused Refinement**, modernizing legacy screens, or conducting **Independent Review**. Apply these rules in the project's **native platform, styling system, and token architecture**; deliberate, consistent project conventions override starting heuristics unless they fail an accessibility or usability gate.
+Use for visual composition, state legibility and copy across builds, refinements, modernization and reviews. Apply the project's platform idioms, primitives and semantic tokens. Deliberate project conventions override starting heuristics unless they fail an accessibility or usability gate.
 
 ---
 
@@ -69,30 +69,15 @@ Avoid both extremes when working with an established component library and token
   - *Drenched* *(expressive `Experience`/`Persuade` showcases)*: Bold full-bleed color fields carrying mood directly while preserving `≥ 4.5:1` / `≥ 3:1` contrast on all foreground content.
 - **Role-based semantic tokens:** Separate raw palette primitives (`--slate-700`) from semantic roles (`--surface-canvas`, `--surface-elevated`, `--text-primary`, `--text-secondary`, `--border-subtle`, `--accent-solid`, `--status-danger`). Components reference semantic roles only; never borrow a border token for text.
 - **Disciplined hue separation:** Anchor the palette in one coherent neutral ramp plus the primary/status ramps required by the chosen color strategy. Keep distinct semantic hues clearly separated (e.g., `≥ 15°` OKLCH hue separation between primary accent and danger/status hues).
-- **Borders vs. shadows:** Use borders for structure, separation, tables, and form-input boundaries (which need `3:1` non-text contrast); use layered soft offset shadows for elevation/overlays. On web, include `border: 1px solid transparent` under shadow-only rings so OS forced-colors / high-contrast mode renders a visible boundary.
+- **Borders and shadows.** Use borders to separate content and shadows to show elevation. When a boundary identifies a control, ensure 3:1 contrast and preserve it in high contrast mode. On web, test a transparent border under a shadow-only ring in forced colors.
 - **Platform chrome & micro-surfaces:** Theme focus rings, selection highlights, carets, scrollbars, and underline offsets harmoniously (on web: `color-scheme`, `::selection`, `caret-color`) rather than leaving clashing unstyled defaults.
-- **Independent light/dark calibration:** Never mechanically invert light mode. In dark mode, reduce high-chroma saturation slightly, widen subtle surface elevation steps, verify `3:1` boundaries and `4.5:1` text contrast on actual composited backgrounds, and suppress color transitions during a live theme switch so surfaces don't smear.
+- **Independent light/dark calibration.** Tune each theme's saturation and surface steps independently. Verify text, controls and state cues against actual composited backgrounds using the [accessibility gates](accessibility-and-ergonomics.md). Suppress color transitions if a live theme switch smears surfaces or loses contrast.
 
 ---
 
-## 6. Interaction & Purposeful Motion (Frequency-Gated)
+## 6. Interaction States
 
-Reverse the burden of proof: **every animation must justify its existence.**
-
-| Usage Frequency | Motion Policy |
-| --- | --- |
-| **100+ times/day or keyboard-triggered** *(command palette, shortcuts, row selection, tab switch)* | **Zero animation.** Instant response feels fastest and respects expert flow. |
-| **Tens of times/day** *(hover states, dropdowns, toggles, list expansion)* | Minimal, snappy (`100–200ms` `ease-out`, opacity/color or subtle shift only). |
-| **Occasional** *(modals, drawers, sheets, toasts, popovers)* | Functional continuity (`150–300ms`, up to `350–450ms` for large sheets/drawers; exit shorter than enter). |
-| **Rare / first-time** *(onboarding, meaningful confirmation, Persuade focal moment)* | Permitted delight budget — max one authored focal moment per view. |
-
-- **Physics & performance:**
-  - Use `ease-out` for enters/exits/state feedback (never `ease-in`, which starts sluggish); `ease-in-out` for on-screen repositioning; `linear` for continuous progress/spinners; springs only for elements with physical weight or interruptible drag momentum.
-  - Popovers/menus scale from their **trigger origin**, never center; centered dialogs scale gently from center (`0.96–0.98`, never `scale(0)`).
-  - Animate universally compositor-friendly properties (`transform`, `opacity`) — **never `transition: all`**. Use `clip-path` and `filter` (especially blur) sparingly on small surfaces only, as large animated blurs/clips cause frame drops on mobile GPUs.
-  - Interactive transitions must be **interruptible** (retargable transitions/springs, not uninterruptible keyframes).
-- **Motion removal hazards:** When deleting unnecessary animations, also remove hidden initial states (`opacity: 0` waiting for an observer/keyframe) and `onAnimationEnd`/`transitionend`/`setTimeout` callbacks that gate logic or focus, and verify removing a layout animation does not expose a layout jump.
-- **Reduced motion:** Gate spatial travel, zoom, blur, and loops behind `prefers-reduced-motion: no-preference` (or OS Reduce Motion API); fall back to instant swap or gentle opacity cross-fade. Never rely on motion alone to convey state.
+Compare resting, focused, pressed, selected, pending and disabled states side by side. Keep labels, alignment and hit areas stable. Verify the current state is understandable in a still frame. For behavior, gestures or transitions, use [Interaction & Motion](interaction-and-motion.md).
 
 ---
 

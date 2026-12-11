@@ -4,6 +4,30 @@
 
 ---
 
+## v2.2.0 Interaction & Routing Checks (2026-12-11)
+
+Three fresh agents worked from isolated copies of the skill and synthetic inputs. These were targeted behavior checks. The historical A/B results below belong to earlier versions.
+
+- **Micro.** The agent read only `SKILL.md` and changed one character in a label, preserving both button components and their layout. Source check only.
+- **Native desktop design.** The agent kept arrow-key scanning immediate, used the existing sidebar transition for occasional keyboard access to history, and addressed stale previews, focus, resizing, cancellation and reduced motion. It skipped both web references.
+- **Web refinement.** The agent loaded the five web references listed below, reused the toolbar's popover and motion tokens and removed delayed focus. Chromium verified placement, repeated Escape and focus restoration at 1024 px with the project transition and 320 px with reduced motion. A corner test revealed a narrow panel despite available space. A follow-up fixture using constrained intrinsic width restored a readable panel, preserved focus and settled on a preference change in both reading directions. Open states were visually inspected.
+- **Browser recipes.** On Linux with Node 26 and headless Chromium 159, a temporary fixture used the installed entry CSS. Switching preferences during entry exposed a transition that could keep running with a computed duration of zero. The corrected base `transition: none` stopped it immediately. Separate probes checked CSS reversal, Web Animations retargeting and cancellation, decorative clipping in both reading directions, pointer capture and emulated touch cancellation.
+- **Regression checks.** The installed inspector detected the known infinite pulse in the legacy baseline under reduced motion. Its ten layout passes ran separately. Skill validation, manifest versions, local links, installer dry run, copy, symlink and removal passed.
+
+### Representative loading cost
+
+UTF-8 bytes of `SKILL.md` plus each listed reference once, using the same method on `9b11802` and the updated package. These are comparable whole-file routes, excluding project files, tool output and optional templates.
+
+| Task | v2.1.0 | v2.2.0 | Reference selection |
+| --- | ---: | ---: | --- |
+| Micro label | 14,848 | 14,426 | None |
+| Web interaction through verification | 65,497 | 66,215 | Discovery, accessibility and review. Interaction and web motion replace visual craft for behavior-only work. |
+| Native interaction design only | 60,618 | 53,345 | Discovery, accessibility and platform idioms, replacing visual craft with interaction. |
+
+The optional React + Motion reference adds 2,307 bytes when applicable. Its API guidance was checked against documentation. Native rendering, physical touch hardware, assistive technology, cross-engine performance and a React + Motion runtime were not tested.
+
+---
+
 ## Part 1 — v2.1.0 Controlled A/B, Adversarial & Regression Validation (2026-12-04)
 
 **Environment:** Linux · Node.js `v26.12.0` · Headless Chromium (offline sandbox) · Same frontier model held constant across fresh, isolated subagent sessions (zero prior knowledge of skill development).

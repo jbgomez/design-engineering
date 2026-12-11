@@ -11,9 +11,10 @@ Share product identity, visual craft, and clear user journeys across platforms, 
 
 - **Thumb-zone & touch-target ergonomics:**
   - Keep primary navigation and high-frequency actions within natural thumb reach (bottom tab bar, bottom sheets, lower-half primary controls); keep destructive or rare actions out of accidental tap zones.
-  - Respect platform target floors (`≥ 44×44 pt` on iOS, `≥ 48×48 dp` on Android) with comfortable spacing between adjacent targets so coarse touch never mis-taps.
+  - Start with [Apple's default control size](https://developer.apple.com/design/human-interface-guidelines/accessibility) of `44×44 pt` on iOS and [Android’s recommended touch target](https://developer.android.com/guide/topics/ui/accessibility/views/apps-views) of at least `48×48 dp`. Check actual hit areas and spacing on device.
 - **Platform-idiomatic navigation & overlays:**
-  - Use standard **navigation stacks** with native back transitions (iOS left-edge swipe back + top-left contextual back title; Android predictive system back + top app bar / bottom navigation bar, adapting to a **navigation rail** on tablets and foldables).
+  - Preserve native navigation stacks, including [iOS leading-edge back](https://developer.apple.com/documentation/uikit/uinavigationcontroller/interactivepopgesturerecognizer) and [Android predictive back](https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture). Test completing and cancelling back in both reading directions. Keep custom drags clear of system gestures.
+  - Adapt the top app bar and bottom navigation to available space, considering a navigation rail on tablets and foldables.
   - Prefer **sheets / bottom sheets** with clean drag-to-dismiss + visible close/cancel affordances over cramped centered web-style modals for pickers, filters, and focused sub-tasks.
   - Keep top-level tab bars focused (`3–5` peer destinations); never hide core destinations inside a buried hamburger drawer when tabs fit.
 - **Safe areas, hardware cutouts & soft keyboard:**

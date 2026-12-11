@@ -11,6 +11,8 @@ Use this reference for **Independent Review**, **PR/change reviews**, and the **
 - **Scope & capability honesty:** Explicitly state what surfaces, sizes, states, and files were inspected — and what was excluded or `Not verified`. Never claim visual hierarchy or polish passed from `report.json` counts alone if you did not visually inspect screenshots (e.g., when running without vision capability).
 - **Safe test-data boundary:** During interactive UI testing, never trigger destructive or write mutations against production or shared staging environments; use local, synthetic, or seeded test data, or stay strictly read-only.
 
+For a **small refinement** you can explain the change as **Before / After / Why**. Include location, task impact and what was actually verified. Label proposed outcomes. For substantive reviews, keep the provenance banner, coverage, severity, evidence and ranked findings below, plus origin tags for diffs.
+
 ---
 
 ## 2. Isolated Dual-Pass Critique (Preventing Anchoring Bias)
@@ -45,12 +47,12 @@ Use three severity levels, ranked within each level by **reach** (a shared token
 
 ### Hard Escalation Triggers (`HIGH` on Sight — Never Averaged Down)
 1. Interactive control with no accessible name (or visible label omitted from accessible name).
-2. Keyboard-reachable control with no visible focus indicator, or focus hidden behind sticky chrome (`2.4.11`).
-3. Functionality reachable by pointer/drag but not by keyboard or single-pointer alternative (`2.1.1`, `2.5.7`).
-4. Motion or auto-playing content ignoring `prefers-reduced-motion` / OS Reduce Motion (`2.3.3` AAA safety floor), or `> 5s` moving/auto-updating content with no pause control (`2.2.2` Level A).
+2. Missing visible keyboard focus (`2.4.7`) or an entirely obscured focused component due to author-created content (`2.4.11`).
+3. Missing required keyboard access, pointer cancellation or single-pointer alternatives. Check each criterion's exceptions separately in the [accessibility gates](accessibility-and-ergonomics.md).
+4. Nonessential movement persists against reduced-motion policy (safety gate, `2.3.3` is AAA for interaction animation), or automatic content lacks required controls (`2.2.2`, A). Apply the distinct timing rules in the accessibility gates.
 5. Content or control clipped, overlapped, or overflowing horizontally at `320px` width or `200%` text scaling (`1.4.10`, `1.4.4`) — excluding genuinely 2D content (wide data tables, maps, diagrams) scrolling cleanly inside its own contained region.
-6. Rendered text (`< 4.5:1` / `< 3:1` large) or UI component boundary (`< 3:1`) failing contrast (`1.4.3`, `1.4.11`).
-7. Essential state or meaning communicated by color or motion alone (`1.4.1`).
+6. Failing text contrast (`1.4.3`) or insufficient contrast on visual cues needed to identify a control or state (`1.4.11`). Check actual composited backgrounds and applicable exceptions.
+7. Essential state or meaning communicated by color alone (`1.4.1`) or lost when motion stops (product safety gate).
 8. Irreversible or high-impact destructive action lacking undo or clear confirmation.
 9. Essential text truncated with no accessible way to inspect the full value.
 10. Control or content hidden past an unmarked scroll edge or un-cued disclosure.
@@ -85,7 +87,14 @@ When reviewing a bounded change in a brownfield codebase:
 
 ## 6. Rendered Visual & Interactive Inspection Protocol
 
-Rendered verification has two halves: **(a) systematic geometry, scaling, theme, and accessibility sweeps** and **(b) interactive flow & state checks** (opening modals/sheets/drawers, submitting invalid forms, triggering empty states, moving across screens).
+Match the check to the change. Use the broader geometry, scaling, theme and accessibility matrix for new surfaces and substantive audits.
+
+### Interaction checks across platforms
+
+- **Exercise the actual flow** at normal speed, then slow playback or step through a recording around input, reversal and settling. Look for delayed response, wrong origin, drift between related elements, layout jumps or a frame with two active targets. Recheck at normal speed.
+- **Interrupt early and late.** Repeat clicks, reverse a toggle, dismiss during entry (Escape or platform Back), reopen during exit, switch A → B → C, deliver stale data and navigate away mid-run. Verify the final accepted state, visible focus, hit testing, announcements and cleanup. Check that a stale exit cannot dismiss a new target.
+- **Change conditions.** Try long or changing content and repeated keys. Test reduced motion from startup and mid-transition, then disable animation entirely. Confirm usable controls and no dependency on completion events. For gestures, test scroll contention, reversal and cancellation on representative hardware plus keyboard and simple pointer alternatives.
+- **Separate evidence.** Source and stills can show risks or endpoints. Only report timing, continuity or performance as observed with actual playback, input or traces. Record device, settings, sequence and result. Label missing runtime, hardware or assistive checks `Not verified`.
 
 ### Path A — Web & Web-Hybrid Apps (Browser / Electron / Tauri)
 1. **Batch matrix audit (local default):** Run the bundled inspector [`../scripts/inspect-ui.mjs`](../scripts/inspect-ui.mjs) (resolve `<skill-dir>` from the directory containing `SKILL.md`; requires **Node 22+** and a local Chromium/Chrome/Edge binary — no `npm install`, works offline):
@@ -94,7 +103,7 @@ Rendered verification has two halves: **(a) systematic geometry, scaling, theme,
    # or against a running local dev server (with optional interactive --actions):
    node <skill-dir>/scripts/inspect-ui.mjs --url http://localhost:3000 --themes light,dark --reduced-motion --out /tmp/ui-audit
    ```
-   Check `httpStatus` and `redirectedTo` in the output to confirm you audited the intended route rather than a 404/500 or auth redirect.
+   Check `httpStatus` and `redirectedTo` for wrong routes. **Inspector limit** — `--reduced-motion` samples running animations after navigation at one size and theme. It does not replay `--actions` under reduction. Exercise the flow separately with the preference enabled. An empty sample cannot establish safe motion.
 2. **Interactive flows & exploratory visual QA:**
    - **`agent-browser`** (preferred CLI when installed): stateful, token-lean driver using `@eN` accessibility-tree refs (`open` → `snapshot -i` → `click`/`fill` → `screenshot --annotate`) for dialogs, validation errors, empty states, undo flows, and Electron UIs. Always isolate with `--session <name>`. If it fails in a restricted sandbox (e.g., read-only socket/crashpad error), fall back immediately to `scripts/inspect-ui.mjs` (which runs offline using `/tmp` only, with `--actions` for interactive states).
    - **Host-native browser subagent** or **existing Playwright / `@playwright/cli` suites** when `agent-browser` is absent or Playwright tests exist.
@@ -113,6 +122,6 @@ Never rubber-stamp screenshots with *"Looks clean."* Visually inspect rendered c
 2. **Emphasis budget & visual noise (squint + text-mask test):** Imagine all words blurred — does ONE focal point lead, or do pills, icons, bold labels, and nested bordered boxes compete equally? Diagnose **quantity** (too much content → remove/combine/disclose) separately from **intensity** (too many loud borders/colors/weights → quiet secondary chrome while keeping the anchor).
 3. **Alignment, wrapping & clipping:** Trace vertical/horizontal edges top-to-bottom. Catch misaligned baselines, awkward 2-line wrapped button labels, orphaned words, clipped inner horizontal scrollers at `200%` text resize, and broken `320px` reflow.
 4. **Three-scale & real-content stress:** Verify `0` items (empty state), messy long names/missing fields, and dense lists without overflow or collapse.
-5. **Cross-screen journeys & interactive edge states:** Trace real multi-step journeys — verify click depth, wayfinding, and preserved scroll/filter state. Open dialogs/drawers, submit invalid forms, inspect empty/loading states, verify `Tab` focus & restoration, switch light/dark themes, and verify `prefers-reduced-motion: reduce`.
+5. **Cross-screen journeys & interactive edge states:** Trace real multi-step journeys — verify click depth, wayfinding, and preserved scroll/filter state. Exercise dialogs, invalid submissions, empty/loading states, focus restoration, themes and platform motion preferences.
 
-**Batch fixes & stop cleanly:** Apply the highest-impact fixes in one coherent batch, re-verify once, and stop when hard gates pass and material issues are resolved. Keep internal self-critique quiet unless the user explicitly asked for a review or rationale. Never leave background preview servers running after inspection finishes.
+**Batch fixes & stop cleanly.** For authorized builds, apply the highest-impact fixes in one coherent batch, re-verify once, and stop when hard gates pass and material issues are resolved. Keep internal self-critique quiet unless the user explicitly asked for a review or rationale. Never leave background preview servers running after inspection finishes.

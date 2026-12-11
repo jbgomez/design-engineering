@@ -5,7 +5,7 @@ A portable, platform- and stack-agnostic **UI/UX design engineering skill** ([Ag
 It guides agents from rough product ideas to greenfield prototypes, brownfield features, focused visual refinements, read-only UI/accessibility critiques, safe incremental legacy modernization, and scoped capture of human design feedback into project-local `DESIGN.md` rules.
 
 - **No aesthetic or framework lock-in:** Grounded in user tasks, surface mode (`Operate`, `Read`, `Persuade`, `Experience`), physical usage scene, and host-platform idioms — resisting both generic AI templates (card grids, pill clutter, purple glows) and trendy anti-AI costumes.
-- **Progressive disclosure:** Only `name` and `description` (~125 tokens) load at startup. `SKILL.md` routes agents to load just-in-time reference modules for the active mode and skips reference files entirely on `Micro` edits.
+- **Progressive disclosure.** `SKILL.md` routes by task and platform. A `Micro` edit skips supporting files unless it touches accessibility gates or native idioms.
 - **No forced runtime or paid dependencies:** Plain Markdown core plus an optional local Chromium CDP visual/accessibility inspector (`scripts/inspect-ui.mjs`, Node 22+, no `npm install`) and a text-only fallback ([`FALLBACK.md`](FALLBACK.md)).
 - **Three-layer separation:** Reusable design reasoning (`skills/design-engineering/`) stays strictly separate from project-owned context (`DESIGN.md` / `PRODUCT.md`) and optional host/tool adapters (`adapters/`).
 
@@ -44,7 +44,7 @@ Copy `skills/design-engineering/` directly into your agent host's skill director
 - **Gemini CLI**: `.gemini/skills/design-engineering/`
 
 ### Option 4 — Text-Only / Skill-Less LLMs
-No installation required — see [`FALLBACK.md`](FALLBACK.md) to paste `SKILL.md` (and optionally 1–2 matching reference files) directly into any chat session.
+See [`FALLBACK.md`](FALLBACK.md) to paste `SKILL.md` and the relevant reference sections into a chat.
 
 ---
 
@@ -55,7 +55,7 @@ Once installed, state your goal and any real product constraints in plain langua
 - **Idea exploration (no code yet):** *"I have a rough idea for a native macOS menu-bar focus timer for engineers. Design and UX direction only — no code yet."*
 - **Greenfield build:** *"Use `design-engineering` to design and build a runnable prototype from `brief.md`."*
 - **Brownfield feature:** *"Use `design-engineering` to add an inline bulk-reassign flow to the open-tickets table using our existing components."*
-- **Focused refinement:** *"Refine typography hierarchy, numeric alignment, and motion restraint in `src/analytics/` without changing the overall layout."*
+- **Focused refinement.** *"Our filter sheet jumps when I reopen it during dismissal. Fix the interaction using our current controls and motion tokens. Check keyboard focus and reduced motion."*
 - **Read-only critique:** *"Conduct a read-only UI and WCAG 2.2 accessibility review of `http://localhost:3000/checkout` (`src/checkout/`). Do not edit files."*
 - **Legacy modernization:** *"Modernize `src/approvals/` incrementally while preserving existing URL params, keyboard shortcuts, and form field names."*
 - **Scoped taste learning:** *"Capture the design preferences I gave you in this session into this repo's `DESIGN.md`."*
@@ -78,7 +78,10 @@ design-engineering/
 │       ├── references/                        # Loaded just-in-time via progressive disclosure
 │       │   ├── discovery-and-modes.md         # Progressive inputs, repo recon, surface-mode matrix
 │       │   ├── experience-and-direction.md    # IA, app shell, competing directions, variant spikes, anti-cliché
-│       │   ├── visual-and-interaction-craft.md # Tokens, emphasis, containment, spacing, type, tables, motion, copy
+│       │   ├── visual-and-interaction-craft.md # Tokens, spacing, type, tables, state legibility and copy
+│       │   ├── interaction-and-motion.md      # Feedback, gestures, choreography, interruption, transient UI
+│       │   ├── web-motion.md                  # Browser-only CSS, Web Animations and pointer recipes
+│       │   ├── react-motion.md                # Optional presence and profiling for existing React + Motion apps
 │       │   ├── platform-idioms.md             # Native mobile (iOS/Android), desktop (macOS/Win/Linux), cross-platform
 │       │   ├── accessibility-and-ergonomics.md # Universal WCAG 2.2 AA gates + web/CSS production ergonomics
 │       │   ├── legacy-modernization.md        # 4-bucket triage, current-vs-target DESIGN.md, strangler-fig slices
@@ -122,7 +125,7 @@ node .agents/skills/design-engineering/scripts/inspect-ui.mjs \
 
 Checks include multi-viewport screenshots (`1440×900`, `768×1024`, `390×844`, `320×568`), `200%` text scaling (`bodyScaledAt200`), CSS Color 4 (`oklch`, `color-mix`, `display-p3`) & composited contrast, interactive target sizes, accessible names, non-semantic clickables, clipped inner containers, nested boxed containers, wrapped buttons, Tab focus-indicator delta & sticky-chrome occlusion, `prefers-reduced-motion: reduce`, HTTP status / redirect detection, and console/log errors.
 
-See [`adapters/companions/browser-and-a11y.md`](adapters/companions/browser-and-a11y.md) for pairing with `agent-browser`, Playwright, or `@axe-core/playwright`.
+The reduced-motion check samples running animations after navigation. Scripted actions run separately. Exercise interrupted and reduced-motion flows with a live driver or manually. See [`adapters/companions/browser-and-a11y.md`](adapters/companions/browser-and-a11y.md) for optional tooling.
 
 ---
 
@@ -145,7 +148,7 @@ Product-specific rules live inside the adopting repository, never inside the sha
 
 ## Known Limitations & Expectations
 
-- **Automated accessibility ceiling (~30–50%):** `inspect-ui.mjs`, `axe-core`, and DOM audits cannot replace manual verification with real screen readers (VoiceOver, TalkBack, NVDA, JAWS, Orca), OS High Contrast / `forced-colors` testing, or human evaluation of alt-text and error copy quality. Every critique explicitly separates verified checks from required manual checks.
+- **Automated accessibility limits.** Pair automated checks with real assistive technology, high-contrast settings and human review of interactions and copy. Report which checks were run and which remain unverified.
 - **Vision capability:** Agents without image-viewing capability can interpret `report.json` telemetry but cannot verify visual hierarchy or optical alignment from screenshots; the skill requires marking visual review `Not verified` in that case.
 - **Theme emulation scope:** `inspect-ui.mjs --themes light,dark` emulates `prefers-color-scheme`; apps using toggle-only `.dark` or `data-theme` classes need `--actions` to exercise the toggle.
 - **Optional integrations:** Companion guides for specialist skills and optional MCP servers (Storybook, Figma, Mobbin) live under [`adapters/companions/`](adapters/companions/) and are strictly opt-in.
@@ -164,6 +167,6 @@ No global hooks, daemons, or lockfile changes are installed.
 
 ## Validation & License
 
-- Empirical methodology, rubric, and validation results (v1.0 clean-room pilot + v2.1 controlled A/B & adversarial evaluations): [`evaluations/VALIDATION-REPORT.md`](evaluations/VALIDATION-REPORT.md)
+- [Validation results](evaluations/VALIDATION-REPORT.md) include the v2.2 interaction checks and loading costs, v2.1 controlled evaluations and v1.0 pilot.
 - Architecture rationale & ecosystem research: [`research/architecture-rationale.md`](research/architecture-rationale.md) · [`research/candidate-decision-matrix.md`](research/candidate-decision-matrix.md)
 - License: [MIT](LICENSE) · Upstream attributions: [`NOTICE.md`](NOTICE.md)

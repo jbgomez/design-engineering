@@ -67,7 +67,7 @@ last_reviewed: YYYY-MM-DD
 
 ## Motion & Micro-interaction
 
-- **Motion grammar:** <Frequency gating (what stays instant vs. what animates), easing/duration character, interruptibility, and `prefers-reduced-motion` fallback.>
+- **Motion grammar** — <Which tasks stay instant? What relationship does movement explain? Reference shared motion roles and component contracts by @path. Describe interruptions and reduced-motion behavior.>
 
 ## Voice & Content Strategy
 
