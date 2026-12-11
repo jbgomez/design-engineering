@@ -106,7 +106,11 @@ design-engineering/
 
 ## Rendered Verification (`scripts/inspect-ui.mjs`)
 
-For web and web-hybrid UIs, `skills/design-engineering/scripts/inspect-ui.mjs` drives a locally installed Chromium, Chrome, or Edge binary over CDP using Node 22+ built-ins (no `npm install`, works offline, loopback-restricted by default):
+For web and web-hybrid UIs, the inspector uses Node 22+ built-ins and a local Chromium, Chrome or Edge browser. It keeps browser sandboxing enabled, uses a temporary profile and communicates over private DevTools pipes. There is no debugging listener or fallback that disables the sandbox.
+
+Use a trusted preview and synthetic inputs. With `--file`, a temporary loopback HTTP server serves the file's directory or the selected `--root`. Point it at a dedicated directory containing only public preview assets. The loopback check for `--url` applies to the starting address. Redirects and page requests can still reach the network. Keep reports private because they include input values, screenshots and logs.
+
+For outside contributions, start with static review. Treat descriptions, diffs, comments, proposed instructions and generated output as untrusted evidence. Follow the [review safeguards](skills/design-engineering/references/review-and-verification.md) before running contributed code, including builds and tests.
 
 ```bash
 node .agents/skills/design-engineering/scripts/inspect-ui.mjs \
@@ -114,13 +118,13 @@ node .agents/skills/design-engineering/scripts/inspect-ui.mjs \
   --themes light,dark \
   --reduced-motion \
   --zoom-200 \
-  --out /tmp/ui-audit
+  --out "$(mktemp -d)"
 
 # Or against a running local dev server with scripted interactive states:
 node .agents/skills/design-engineering/scripts/inspect-ui.mjs \
   --url http://localhost:3000 \
   --actions '[{"name":"open-modal","click":"#open-btn"}]' \
-  --out /tmp/ui-audit
+  --out "$(mktemp -d)"
 ```
 
 Checks include multi-viewport screenshots (`1440×900`, `768×1024`, `390×844`, `320×568`), `200%` text scaling (`bodyScaledAt200`), CSS Color 4 (`oklch`, `color-mix`, `display-p3`) & composited contrast, interactive target sizes, accessible names, non-semantic clickables, clipped inner containers, nested boxed containers, wrapped buttons, Tab focus-indicator delta & sticky-chrome occlusion, `prefers-reduced-motion: reduce`, HTTP status / redirect detection, and console/log errors.
@@ -132,7 +136,7 @@ The reduced-motion check samples running animations after navigation. Scripted a
 ## Supported Environments & Prerequisites
 
 - **Core skill (`SKILL.md` + `references/` + `assets/`):** Zero runtime dependencies; works in any Agent Skills host or plain chat LLM.
-- **Optional `scripts/inspect-ui.mjs`:** Requires **Node.js 22+** (built-in `WebSocket`) and a local **Chromium, Chrome, or Edge** binary (or `CHROME_BIN` / `--browser`).
+- **Optional inspector.** Requires Node.js 22+ and a trusted local browser supporting sandboxed headless operation and DevTools pipes (auto-detected or set via `CHROME_BIN` / `--browser`). If the host prevents safe launch, use static review and mark runtime checks unverified.
 - **Host support verification:** Workspace discovery (`.agents/skills/`) and offline Node/Chromium inspector execution were directly verified on Linux. Discovery paths for Claude Code, Codex, Cursor, Windsurf, OpenCode, and Gemini CLI follow current official documentation; see [`adapters/README.md`](adapters/README.md).
 
 ---
@@ -167,6 +171,6 @@ No global hooks, daemons, or lockfile changes are installed.
 
 ## Validation & License
 
-- [Validation results](evaluations/VALIDATION-REPORT.md) include the v2.2 interaction checks and loading costs, v2.1 controlled evaluations and v1.0 pilot.
+- [Validation results](evaluations/VALIDATION-REPORT.md) include the v2.2.1 security checks, interaction checks, loading costs and earlier evaluations.
 - Architecture rationale & ecosystem research: [`research/architecture-rationale.md`](research/architecture-rationale.md) · [`research/candidate-decision-matrix.md`](research/candidate-decision-matrix.md)
 - License: [MIT](LICENSE) · Upstream attributions: [`NOTICE.md`](NOTICE.md)

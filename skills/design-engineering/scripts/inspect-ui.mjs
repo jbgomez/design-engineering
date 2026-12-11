@@ -6,8 +6,8 @@
  * Protocol (CDP) using Node 22+ built-ins (no npm install, no network download).
  *
  * Usage:
- *   node inspect-ui.mjs --file path/to/index.html --out /tmp/ui-audit
- *   node inspect-ui.mjs --url http://localhost:3000 --themes light,dark --reduced-motion --out /tmp/ui-audit
+ *   node inspect-ui.mjs --file path/to/index.html --out "$(mktemp -d)"
+ *   node inspect-ui.mjs --url http://localhost:3000 --themes light,dark --reduced-motion --out "$(mktemp -d)"
  *
  * Exit codes:
  *   0 = completed cleanly (check report.json for findings)
@@ -155,10 +155,10 @@ Usage:
   node inspect-ui.mjs (--file <path.html> | --url <http://localhost:...>) --out <dir> [options]
 
 Options:
-  --file <path>          Local HTML file to serve on ephemeral 127.0.0.1 HTTP server
+  --file <path>          Serve a trusted HTML preview from a temporary loopback server
   --root <dir>           Static root directory for --file (default: directory of --file)
   --url <url>            Existing HTTP(S) URL to inspect (loopback by default; pass --allow-remote for remote hosts)
-  --allow-remote         Explicitly permit inspecting non-loopback HTTP(S) URLs
+  --allow-remote         Permit a non-loopback starting URL (no network isolation)
   --out <dir>            Output directory for PNG screenshots and report.json (required)
   --viewports <list>     Comma-separated WxH[:name] (default: 1440x900:desktop,768x1024:tablet,390x844:mobile,320x568:reflow320)
   --themes <list>        light,dark via prefers-color-scheme (default: light; use --actions for toggle-only themes)
@@ -310,56 +310,70 @@ function startStaticServer(filePath, explicitRoot) {
 }
 
 class CDPClient {
-  constructor(wsUrl, commandTimeoutMs = 30000) {
-    this.wsUrl = wsUrl;
+  constructor(proc, commandTimeoutMs = 30000) {
     this.commandTimeoutMs = commandTimeoutMs;
     this.nextId = 1;
     this.pending = new Map();
     this.listeners = new Map();
     this.closed = false;
-  }
+    this.sessionId = undefined;
 
-  rejectAll(err) {
-    for (const [, entry] of this.pending) {
-      clearTimeout(entry.timer);
-      entry.reject(err);
-    }
-    this.pending.clear();
+    // Chromium reads commands on fd 3 and writes replies on fd 4. Each frame
+    // is a NUL-terminated UTF-8 JSON message, independent of stream chunks.
+    this.input = proc.stdio[3];
+    this.output = proc.stdio[4];
+    const fail = (err) => this.close(err);
+    proc.on("error", fail);
+    proc.once("exit", (code, signal) => {
+      this.close(new Error(`Chromium exited (${signal ?? code}).`));
+    });
+    this.input.on("error", fail);
+    this.output.on("error", fail);
+    this.output.on("close", () => this.close(new Error("Chromium closed its DevTools pipe.")));
+    this.output.setEncoding("utf8");
+    const fragments = [];
+    this.output.on("data", (chunk) => {
+      let start = 0;
+      for (let end; (end = chunk.indexOf("\0", start)) !== -1; start = end + 1) {
+        fragments.push(chunk.slice(start, end));
+        let msg;
+        try {
+          msg = JSON.parse(fragments.join(""));
+        } catch {
+          this.close(new Error("Invalid JSON from Chromium's DevTools pipe."));
+          return;
+        }
+        fragments.length = 0;
+        this.dispatch(msg);
+      }
+      if (start < chunk.length) fragments.push(chunk.slice(start));
+    });
   }
 
   async connect() {
-    if (typeof WebSocket === "undefined") {
-      throw new Error("Node 22+ built-in WebSocket is required to run inspect-ui.mjs.");
+    // Pipe clients start at the browser. Route subsequent commands and
+    // events through a single page session in this run's temporary profile.
+    const { targetId } = await this.send("Target.createTarget", { url: "about:blank" });
+    const { sessionId } = await this.send("Target.attachToTarget", { targetId, flatten: true });
+    if (!sessionId) throw new Error("Chromium did not return a page session.");
+    this.sessionId = sessionId;
+  }
+
+  dispatch(msg) {
+    if (msg.method === "Target.detachedFromTarget" && msg.params?.sessionId === this.sessionId) {
+      this.close(new Error("Chromium detached the inspected page."));
+      return;
     }
-    await new Promise((resolve, reject) => {
-      let opened = false;
-      this.ws = new WebSocket(this.wsUrl);
-      this.ws.addEventListener("open", () => {
-        opened = true;
-        resolve();
-      });
-      this.ws.addEventListener("error", (err) => {
-        const e = new Error(`CDP WebSocket error: ${err?.message || "connection failed"}`);
-        if (!opened) reject(e);
-        this.rejectAll(e);
-      });
-      this.ws.addEventListener("close", () => {
-        this.closed = true;
-        this.rejectAll(new Error("CDP WebSocket closed unexpectedly."));
-      });
-      this.ws.addEventListener("message", (event) => {
-        const msg = JSON.parse(String(event.data));
-        if (msg.id && this.pending.has(msg.id)) {
-          const entry = this.pending.get(msg.id);
-          clearTimeout(entry.timer);
-          this.pending.delete(msg.id);
-          if (msg.error) entry.reject(new Error(`CDP ${msg.error.code}: ${msg.error.message}`));
-          else entry.resolve(msg.result);
-        } else if (msg.method && this.listeners.has(msg.method)) {
-          for (const fn of [...this.listeners.get(msg.method)]) fn(msg.params);
-        }
-      });
-    });
+    if (msg.sessionId !== this.sessionId) return;
+    const entry = this.pending.get(msg.id);
+    if (entry) {
+      clearTimeout(entry.timer);
+      this.pending.delete(msg.id);
+      if (msg.error) entry.reject(new Error(`CDP ${msg.error.code}: ${msg.error.message}`));
+      else entry.resolve(msg.result);
+    } else if (this.listeners.has(msg.method)) {
+      for (const fn of [...this.listeners.get(msg.method)]) fn(msg.params);
+    }
   }
 
   on(method, fn) {
@@ -384,19 +398,26 @@ class CDPClient {
         reject(new Error(`CDP command timed out after ${this.commandTimeoutMs}ms: ${method}`));
       }, this.commandTimeoutMs);
       this.pending.set(id, { resolve, reject, timer });
-      this.ws.send(JSON.stringify({ id, method, params }));
+      const message = JSON.stringify({ id, method, params, sessionId: this.sessionId });
+      this.input.write(message + "\0");
     });
   }
 
-  close() {
+  close(err = new Error("CDP connection closed.")) {
+    if (this.closed) return;
     this.closed = true;
-    try {
-      this.ws?.close();
-    } catch {}
+    for (const entry of this.pending.values()) {
+      clearTimeout(entry.timer);
+      entry.reject(err);
+    }
+    this.pending.clear();
+    this.listeners.clear();
+    this.input.destroy();
+    this.output.destroy();
   }
 }
 
-async function launchChromium(browserPath, tmpDir) {
+function launchChromium(browserPath, tmpDir) {
   const cfgDir = path.join(tmpDir, "xdg-config");
   const cacheDir = path.join(tmpDir, "xdg-cache");
   const xdgDataDir = path.join(tmpDir, "xdg-data");
@@ -409,65 +430,24 @@ async function launchChromium(browserPath, tmpDir) {
   const args = [
     "--headless=new",
     "--disable-gpu",
-    "--no-sandbox",
     "--disable-dev-shm-usage",
     "--disable-crash-reporter",
     "--no-first-run",
     "--no-default-browser-check",
-    "--remote-debugging-address=127.0.0.1",
-    "--remote-debugging-port=0",
+    "--remote-debugging-pipe",
     `--user-data-dir=${dataDir}`,
     "about:blank",
   ];
 
-  // Ignore stdout to prevent pipe-buffer deadlock; read stderr only until DevTools wsUrl is printed
-  const proc = spawn(browserPath, args, {
+  return spawn(browserPath, args, {
     env: {
       ...process.env,
       XDG_CONFIG_HOME: cfgDir,
       XDG_CACHE_HOME: cacheDir,
       XDG_DATA_HOME: xdgDataDir,
     },
-    stdio: ["ignore", "ignore", "pipe"],
+    stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"],
   });
-
-  const wsUrl = await new Promise((resolve, reject) => {
-    let stderrBuf = "";
-    let settled = false;
-
-    const onStderr = (chunk) => {
-      if (settled) return;
-      stderrBuf += chunk.toString();
-      if (stderrBuf.length > 65536) stderrBuf = stderrBuf.slice(-32768);
-      const match = stderrBuf.match(/DevTools listening on (ws:\/\/127\.0\.0\.1:\d+\/devtools\/browser\/[^\s]+)/);
-      if (match) {
-        settled = true;
-        clearTimeout(timer);
-        proc.stderr.off("data", onStderr);
-        proc.stderr.resume();
-        resolve(match[1]);
-      }
-    };
-
-    const timer = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      proc.stderr.off("data", onStderr);
-      try { proc.kill("SIGKILL"); } catch {}
-      reject(new Error(`Timed out waiting for Chromium DevTools endpoint.\n${stderrBuf}`));
-    }, 15000);
-
-    proc.stderr.on("data", onStderr);
-    proc.on("exit", (code) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      reject(new Error(`Chromium exited early with code ${code}.\n${stderrBuf}`));
-    });
-  });
-
-  const port = Number(new URL(wsUrl).port);
-  return { proc, port };
 }
 
 async function wait(ms) {
@@ -1216,13 +1196,13 @@ async function main() {
     }
     if (!opts.allowRemote && !isLoopbackHost(parsedUrl.hostname)) {
       throw new Error(
-        `Refusing to inspect non-loopback host "${parsedUrl.hostname}" with --no-sandbox unless --allow-remote is explicitly passed.`
+        `Refusing to inspect non-loopback host "${parsedUrl.hostname}" unless --allow-remote is explicitly passed.`
       );
     }
   }
 
   const outDir = path.resolve(opts.out);
-  fs.mkdirSync(outDir, { recursive: true });
+  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
   const browserPath = findBrowser(opts.browser);
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "inspect-ui-"));
 
@@ -1237,11 +1217,11 @@ async function main() {
     try { cdp?.close(); } catch {}
     try { staticSrv?.server?.closeAllConnections?.(); } catch {}
     try { staticSrv?.server?.close(); } catch {}
-    if (chromeProc && chromeProc.exitCode === null) {
+    if (chromeProc?.pid && chromeProc.exitCode === null && chromeProc.signalCode === null) {
       const exited = new Promise((res) => chromeProc.once("exit", res));
       try { chromeProc.kill("SIGTERM"); } catch {}
       await Promise.race([exited, wait(1000)]);
-      if (chromeProc.exitCode === null) {
+      if (chromeProc.exitCode === null && chromeProc.signalCode === null) {
         try { chromeProc.kill("SIGKILL"); } catch {}
         await Promise.race([exited, wait(300)]);
       }
@@ -1258,18 +1238,20 @@ async function main() {
       targetUrl = staticSrv.url;
     }
 
-    const launched = await launchChromium(browserPath, tmpDir);
-    chromeProc = launched.proc;
-
-    const targetsResp = await fetch(`http://127.0.0.1:${launched.port}/json/list`);
-    const targets = await targetsResp.json();
-    const pageTarget = targets.find((t) => t.type === "page") || targets[0];
-    if (!pageTarget?.webSocketDebuggerUrl) {
-      throw new Error("Could not find page WebSocket debugger URL.");
+    chromeProc = launchChromium(browserPath, tmpDir);
+    let diagnostics = "";
+    chromeProc.stderr.setEncoding("utf8");
+    chromeProc.stderr.on("data", (chunk) => {
+      diagnostics = (diagnostics + chunk).slice(-4096);
+    });
+    cdp = new CDPClient(chromeProc);
+    try {
+      await cdp.connect();
+    } catch (err) {
+      throw new Error(
+        `Could not start Chromium inspection. ${err.message} Use a browser and host that support sandboxed headless operation and DevTools pipes.\n${diagnostics.trim()}`
+      );
     }
-
-    cdp = new CDPClient(pageTarget.webSocketDebuggerUrl);
-    await cdp.connect();
     await cdp.send("Page.enable");
     await cdp.send("Network.enable");
     await cdp.send("Runtime.enable");

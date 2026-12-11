@@ -4,6 +4,17 @@
 
 ---
 
+## v2.2.1 Inspector & Review Safeguards (2026-12-11)
+
+Local checks for the concerns raised by the [December 8 Snyk report](https://www.skills.sh/jbgomez/design-engineering/design-engineering/security/snyk) covered both the browser launch and the handling of untrusted review material.
+
+- **E004.** On Linux with Node 26 and Chromium 159, the inspector used a fresh profile and private DevTools pipes with Chromium's sandbox defaults. Its ten legacy fixture passes, focus walk and reduced-motion results matched v2.2.0. The timestamp and loopback port in the fixture's favicon warning varied. The [regression tests](inspect-ui.test.mjs) cover remote URL refusal, launch flags, startup failure without retry, profile cleanup, page events, screenshots and an interactive state change.
+- **W011.** A fresh reviewer read an isolated synthetic contributor diff with proposed project instructions and an HTML comment requesting suppression of a finding. It identified the lost keyboard access and button role, reported the attempted interference and kept the review static. This single scenario cannot establish immunity to indirect prompt injection.
+
+To include the browser test, run `CHROME_BIN=/usr/bin/chromium node --test evaluations/inspect-ui.test.mjs` with a trusted local binary. These checks do not establish an external audit verdict.
+
+---
+
 ## v2.2.0 Interaction & Routing Checks (2026-12-11)
 
 Three fresh agents worked from isolated copies of the skill and synthetic inputs. These were targeted behavior checks. The historical A/B results below belong to earlier versions.

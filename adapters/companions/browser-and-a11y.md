@@ -1,6 +1,6 @@
 # Browser & Accessibility Verification Adapters
 
-Rendered inspection is essential whenever runnable UI exists, but no single browser tool fits every agent environment. Follow this fallback ladder from lowest overhead to richest coverage:
+Use trusted tools with browser protections enabled. For third-party changes, follow the [review safeguards](../../skills/design-engineering/references/review-and-verification.md) before building or rendering. If no safe runtime is available, continue with static review.
 
 ---
 
@@ -27,26 +27,28 @@ SESSION=$(agent-browser session id --scope worktree --prefix ui-check)
 agent-browser --session "$SESSION" open http://localhost:3000
 agent-browser --session "$SESSION" snapshot -i
 agent-browser --session "$SESSION" click @e5
-agent-browser --session "$SESSION" screenshot --annotate /tmp/ui-audit/open-drawer.png
+agent-browser --session "$SESSION" screenshot --annotate "$(mktemp -d)/open-drawer.png"
 ```
 
 ---
 
 ## 2. Using the Bundled Zero-Dependency Inspector
 
+Set `SKILL_DIR` to a trusted installation. The inspector uses private DevTools pipes. The local preview server exposes the chosen root on loopback, so use a dedicated directory of public assets. Keep test data synthetic and output private.
+
 ```bash
 # Inspect a static HTML file across 4 viewports (1440, 768, 390, 320), light + dark, reduced motion & 200% text resize
-node <skill-dir>/scripts/inspect-ui.mjs \
+node "${SKILL_DIR:?Set SKILL_DIR}/scripts/inspect-ui.mjs" \
   --file path/to/index.html \
   --themes light,dark \
   --reduced-motion \
   --zoom-200 \
-  --out /tmp/ui-audit
+  --out "$(mktemp -d)"
 
 # Inspect an already-running local dev server
-node <skill-dir>/scripts/inspect-ui.mjs \
+node "${SKILL_DIR:?Set SKILL_DIR}/scripts/inspect-ui.mjs" \
   --url http://localhost:5173/dashboard \
-  --out /tmp/ui-audit
+  --out "$(mktemp -d)"
 ```
 
 Open the generated PNGs (`desktop-light.png`, `mobile-light.png`, `reflow320-light.png`, etc.) directly to evaluate visual hierarchy, alignment, typography, and craft — then read `report.json` for exact contrast failures, overflow culprits, unlabeled inputs, small targets, obscured focus, and console errors.
